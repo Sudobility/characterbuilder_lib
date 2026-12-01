@@ -5,7 +5,10 @@
  */
 export {
   composePrompt,
+  composeAnimalPrompt,
   castFaceSpec,
+  castAnimalSpec,
+  isAnimalKind,
   buildDistributions,
   ageBandForYears,
   resolveAgeBand,
@@ -13,5 +16,6 @@ export {
   type CastResult,
 } from '@sudobility/characterbuilder_types';
 export * from './form/metadata';
+export * from './form/animal-metadata';
 export * from './stores/draft-store';
 export * from './react';

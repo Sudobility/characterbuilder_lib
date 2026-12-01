@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { faceSpecSchema } from '@sudobility/characterbuilder_types';
+import {
+  faceSpecSchema,
+  type FaceSpec,
+} from '@sudobility/characterbuilder_types';
 import {
   FEATURE_GROUPS,
   FEATURE_BY_KEY,
@@ -52,24 +55,26 @@ describe('draft store', () => {
       lipRatio: 'fuller-lower',
       philtrumLength: 'long',
     });
-    expect(store.getState().spec.mouthWidthMm).toBe(61);
-    expect(store.getState().spec.philtrumLengthMm).toBe(21);
-    expect(store.getState().spec.upperVermilionHeightMm).toBeTypeOf('number');
-    expect(store.getState().spec.mouthWidth).toBeUndefined();
+    const sp = () => store.getState().spec as FaceSpec;
+    expect(sp().mouthWidthMm).toBe(61);
+    expect(sp().philtrumLengthMm).toBe(21);
+    expect(sp().upperVermilionHeightMm).toBeTypeOf('number');
+    expect(sp().mouthWidth).toBeUndefined();
     store.getState().setFeature('mouthWidthMm', undefined);
-    expect(store.getState().spec.mouthWidthMm).toBeUndefined();
-    expect(store.getState().spec.mouthWidth).toBeUndefined();
+    expect(sp().mouthWidthMm).toBeUndefined();
+    expect(sp().mouthWidth).toBeUndefined();
   });
   it('sets, undoes and redoes a feature', () => {
     const store = createDraftStore();
     store.getState().setFeature('faceShape', 'square');
-    expect(store.getState().spec.faceShape).toBe('square');
+    const sp = () => store.getState().spec as FaceSpec;
+    expect(sp().faceShape).toBe('square');
     store.getState().setFeature('eyeSize', 'small');
     store.getState().undo();
-    expect(store.getState().spec.eyeSize).toBeUndefined();
-    expect(store.getState().spec.faceShape).toBe('square');
+    expect(sp().eyeSize).toBeUndefined();
+    expect(sp().faceShape).toBe('square');
     store.getState().redo();
-    expect(store.getState().spec.eyeSize).toBe('small');
+    expect(sp().eyeSize).toBe('small');
   });
 
   it('clears a feature with undefined', () => {
@@ -92,7 +97,7 @@ describe('draft store', () => {
     const store = createDraftStore();
     store.getState().setFeature('faceShape', 'heart');
     store.getState().randomizeMissing();
-    const spec = store.getState().spec;
+    const spec = store.getState().spec as FaceSpec;
     expect(spec.faceShape).toBe('heart'); // preserved
     expect(() => faceSpecSchema.parse(spec)).not.toThrow();
     expect(filledCount(spec)).toBeGreaterThan(10);
@@ -103,6 +108,7 @@ describe('draft store', () => {
     store.getState().load({
       id: 'chr_1',
       name: 'Ada',
+      kind: 'human',
       role: 'lead',
       notes: null,
       spec: { faceShape: 'round' },
@@ -111,7 +117,7 @@ describe('draft store', () => {
       updatedAt: '',
     });
     expect(store.getState().meta.name).toBe('Ada');
-    expect(store.getState().spec.faceShape).toBe('round');
+    expect((store.getState().spec as FaceSpec).faceShape).toBe('round');
     store.getState().reset();
     expect(store.getState().characterId).toBeNull();
     expect(store.getState().spec).toEqual({});

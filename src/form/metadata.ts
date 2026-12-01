@@ -123,8 +123,11 @@ export interface FeatureOption {
 }
 
 export interface FeatureMeta {
-  /** The FaceSpec field this control edits. */
-  key: keyof FaceSpec;
+  /**
+   * The spec field this control edits. A human FaceSpec key, or an animal species
+   * spec key — hence a plain `string` (the active kind decides the vocabulary).
+   */
+  key: string;
   label: string;
   kind: FeatureKind;
   /** Present for 'enum' and 'multi'. */
@@ -475,13 +478,13 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
 ];
 
 /** Flat lookup of every feature's metadata by key. */
-export const FEATURE_BY_KEY: Partial<Record<keyof FaceSpec, FeatureMeta>> =
+export const FEATURE_BY_KEY: Partial<Record<string, FeatureMeta>> =
   Object.fromEntries(
     FEATURE_GROUPS.flatMap((g) => g.features).map((f) => [f.key, f])
   );
 
-/** Count of features the user has set (for a progress indicator). */
-export function filledCount(spec: FaceSpec): number {
+/** Count of features the user has set (for a progress indicator). Any spec kind. */
+export function filledCount(spec: Record<string, unknown>): number {
   return Object.values(spec).filter(
     (v) => v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0)
   ).length;

@@ -1,12 +1,17 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import {
   applyFemaleFacialHairRule,
+  composeAnimalPrompt,
   composePrompt,
+  isAnimalKind,
+  type AnimalSpecies,
   type Character,
+  type CharacterKind,
+  type CharacterSpec,
   type FaceSpec,
   type GenerationParams,
 } from '@sudobility/characterbuilder_types';
-import { FEATURE_GROUPS } from '../form/metadata';
+import { featureGroupsFor } from '../form/animal-metadata';
 
 export interface DraftMeta {
   name: string;
@@ -17,21 +22,22 @@ export interface DraftMeta {
 export interface DraftState {
   /** The character being edited, or null for an unsaved draft. */
   characterId: string | null;
+  /** The kind being edited: 'human' (FaceSpec) or an animal species. */
+  kind: CharacterKind;
   meta: DraftMeta;
-  spec: FaceSpec;
+  spec: CharacterSpec;
   params: Partial<GenerationParams>;
-  past: FaceSpec[];
-  future: FaceSpec[];
+  past: CharacterSpec[];
+  future: CharacterSpec[];
   dirty: boolean;
 
   setMeta(patch: Partial<DraftMeta>): void;
+  /** Switch the character kind; clears the spec (the vocabulary changes). */
+  setKind(kind: CharacterKind): void;
   /** Set or clear one feature (pass undefined to clear). */
-  setFeature<K extends keyof FaceSpec>(
-    key: K,
-    value: FaceSpec[K] | undefined
-  ): void;
+  setFeature(key: string, value: unknown): void;
   /** Merge a partial spec over the current one (e.g. AI-inferred traits), as one undo step. */
-  mergeSpec(patch: Partial<FaceSpec>): void;
+  mergeSpec(patch: Record<string, unknown>): void;
   setParams(patch: Partial<GenerationParams>): void;
   load(character: Character): void;
   reset(): void;
@@ -49,10 +55,6 @@ const DEFAULT_PARAMS: Partial<GenerationParams> = {
   conformity: 0.7,
   artStyle: 'naturalistic',
 };
-
-const ENUM_FEATURES = FEATURE_GROUPS.flatMap((g) => g.features).filter(
-  (f) => f.kind === 'enum' && f.options
-);
 
 /** Translate old lip choices to slider midpoints when opening a saved draft. */
 function upgradeLegacyLipMeasurements(source: FaceSpec): FaceSpec {
@@ -92,6 +94,7 @@ export type DraftStore = StoreApi<DraftState>;
 export function createDraftStore(initial?: Partial<DraftState>): DraftStore {
   return createStore<DraftState>((set, get) => ({
     characterId: null,
+    kind: 'human',
     meta: EMPTY_META,
     spec: {},
     params: { ...DEFAULT_PARAMS },
@@ -104,25 +107,41 @@ export function createDraftStore(initial?: Partial<DraftState>): DraftStore {
       set((s) => ({ meta: { ...s.meta, ...patch }, dirty: true }));
     },
 
+    setKind(kind) {
+      // The trait vocabulary differs per kind, so switching clears the spec.
+      set((s) => ({
+        kind,
+        spec: {},
+        past: [...s.past, s.spec],
+        future: [],
+        dirty: true,
+      }));
+    },
+
     setFeature(key, value) {
       set((s) => {
-        const next = { ...s.spec };
+        const next: Record<string, unknown> = {
+          ...(s.spec as Record<string, unknown>),
+        };
         if (value === undefined) delete next[key];
         else next[key] = value;
-        // The measured controls supersede their legacy categorical counterparts.
-        // Clear the hidden old choice even when a slider returns to Any.
-        if (key === 'mouthWidthMm') delete next.mouthWidth;
-        if (key === 'philtrumLengthMm') delete next.philtrumLength;
-        if (
-          key === 'upperVermilionHeightMm' ||
-          key === 'lowerVermilionHeightMm'
-        ) {
-          delete next.vermilionHeight;
-          delete next.lipRatio;
+        // Human-only: the measured controls supersede their legacy categorical
+        // counterparts; the female → no-facial-hair rule stays live.
+        let spec: CharacterSpec;
+        if (s.kind === 'human') {
+          if (key === 'mouthWidthMm') delete next.mouthWidth;
+          if (key === 'philtrumLengthMm') delete next.philtrumLength;
+          if (
+            key === 'upperVermilionHeightMm' ||
+            key === 'lowerVermilionHeightMm'
+          ) {
+            delete next.vermilionHeight;
+            delete next.lipRatio;
+          }
+          spec = applyFemaleFacialHairRule(next as FaceSpec);
+        } else {
+          spec = next as CharacterSpec;
         }
-        // Keep the female → no-facial-hair rule live (setting sex female clears
-        // facial hair; a beard set on a female is forced clean-shaven).
-        const spec = applyFemaleFacialHairRule(next);
         return { spec, past: [...s.past, s.spec], future: [], dirty: true };
       });
     },
@@ -133,10 +152,18 @@ export function createDraftStore(initial?: Partial<DraftState>): DraftStore {
         const clean = Object.fromEntries(
           Object.entries(patch).filter(([, v]) => v !== undefined)
         );
+        const merged = {
+          ...(s.spec as Record<string, unknown>),
+          ...clean,
+        };
+        const spec: CharacterSpec =
+          s.kind === 'human'
+            ? applyFemaleFacialHairRule(
+                upgradeLegacyLipMeasurements(merged as FaceSpec)
+              )
+            : (merged as CharacterSpec);
         return {
-          spec: applyFemaleFacialHairRule(
-            upgradeLegacyLipMeasurements({ ...s.spec, ...clean })
-          ),
+          spec,
           past: [...s.past, s.spec],
           future: [],
           dirty: true,
@@ -149,14 +176,19 @@ export function createDraftStore(initial?: Partial<DraftState>): DraftStore {
     },
 
     load(character) {
+      const kind = character.kind ?? 'human';
       set({
         characterId: character.id,
+        kind,
         meta: {
           name: character.name ?? '',
           role: character.role ?? '',
           notes: character.notes ?? '',
         },
-        spec: upgradeLegacyLipMeasurements(character.spec),
+        spec:
+          kind === 'human'
+            ? upgradeLegacyLipMeasurements(character.spec as FaceSpec)
+            : character.spec,
         past: [],
         future: [],
         dirty: false,
@@ -164,15 +196,17 @@ export function createDraftStore(initial?: Partial<DraftState>): DraftStore {
     },
 
     reset() {
-      set({
+      // Keep the current kind; a fresh draft of the same kind.
+      set((s) => ({
         characterId: null,
+        kind: s.kind,
         meta: EMPTY_META,
         spec: {},
         params: { ...DEFAULT_PARAMS },
         past: [],
         future: [],
         dirty: false,
-      });
+      }));
     },
 
     undo() {
@@ -203,21 +237,37 @@ export function createDraftStore(initial?: Partial<DraftState>): DraftStore {
 
     randomizeMissing() {
       set((s) => {
-        const spec: FaceSpec = { ...s.spec };
-        for (const f of ENUM_FEATURES) {
+        const spec: Record<string, unknown> = {
+          ...(s.spec as Record<string, unknown>),
+        };
+        const enumFeatures = featureGroupsFor(s.kind)
+          .flatMap((g) => g.features)
+          .filter((f) => f.kind === 'enum' && f.options);
+        for (const f of enumFeatures) {
           if (spec[f.key] !== undefined) continue;
           const options = f.options!;
           const pick = options[Math.floor(Math.random() * options.length)]!;
-
-          (spec as any)[f.key] = pick.value;
+          spec[f.key] = pick.value;
         }
-        return { spec, past: [...s.past, s.spec], future: [], dirty: true };
+        return {
+          spec: spec as CharacterSpec,
+          past: [...s.past, s.spec],
+          future: [],
+          dirty: true,
+        };
       });
     },
 
     prompt() {
       const s = get();
-      return composePrompt(s.spec, s.params);
+      if (isAnimalKind(s.kind)) {
+        return composeAnimalPrompt(
+          s.kind as AnimalSpecies,
+          s.spec as Record<string, unknown>,
+          { pose: s.params.shot, expression: s.params.expression }
+        );
+      }
+      return composePrompt(s.spec as FaceSpec, s.params);
     },
   }));
 }
