@@ -18,6 +18,25 @@ import {
   DOG_MARKINGS,
   DOG_MUZZLE_LENGTHS,
   DOG_TAIL_TYPES,
+  CAT_COAT_LENGTHS,
+  CAT_EAR_TYPES,
+  CAT_FACE_SHAPES,
+  CAT_TAIL_TYPES,
+  RODENT_COAT_TYPES,
+  RODENT_EAR_SIZES,
+  RODENT_TAIL_TYPES,
+  BIRD_COLORS,
+  BIRD_PATTERNS,
+  BIRD_BODY_TYPES,
+  BIRD_BEAK_SHAPES,
+  BIRD_CRESTS,
+  BIRD_TAIL_SHAPES,
+  SNAKE_COLORS,
+  SNAKE_PATTERNS,
+  SNAKE_BODY_LENGTHS,
+  SNAKE_GIRTHS,
+  SNAKE_HEAD_SHAPES,
+  SNAKE_SCALE_TEXTURES,
   isAnimalKind,
   type AnimalSpecies,
   type CharacterKind,
@@ -108,6 +127,65 @@ const SHARED_DETAIL: FeatureGroup = {
   ],
 };
 
+/**
+ * The identity group for the open-ended `other` animal: the user names the
+ * animal and describes it in free text. Everything else (size, color, staging)
+ * reuses the shared animal groups.
+ */
+const OTHER_IDENTITY: FeatureGroup = {
+  id: 'other-identity',
+  title: 'Animal',
+  blurb: 'Name the animal and describe how it looks — the rest is optional.',
+  features: [
+    atext('animalName', 'Animal', 'e.g. axolotl, red panda, octopus'),
+    atext('description', 'Description', 'what this animal looks like'),
+  ],
+};
+
+/** Detail group for `other` — no breed/variety field (it has no breeds). */
+const OTHER_DETAIL: FeatureGroup = {
+  id: 'other-detail',
+  title: 'Detail',
+  features: [
+    atext(
+      'distinguishingMark',
+      'Distinguishing mark',
+      'e.g. a torn fin, a white patch'
+    ),
+    atext('extraNotes', 'Extra notes', 'anything the menus do not cover'),
+  ],
+};
+
+/**
+ * Species that need their OWN color vocabulary (feathers/scales come in colors
+ * the mammal palette lacks). Used by {@link featureGroupsFor} in place of the
+ * shared color group so the editor dropdowns match the species' spec schema.
+ */
+const SPECIES_COLOR_GROUPS: Partial<Record<AnimalSpecies, FeatureGroup>> = {
+  bird: {
+    id: 'bird-color',
+    title: 'Plumage & color',
+    blurb: 'Feather coloring. Leave unset to cast from the kind of bird.',
+    features: [
+      ae('primaryColor', 'Primary color', BIRD_COLORS),
+      ae('secondaryColor', 'Secondary color', BIRD_COLORS),
+      ae('pattern', 'Pattern', BIRD_PATTERNS),
+      ae('eyeColor', 'Eye color', ANIMAL_EYE_COLORS),
+    ],
+  },
+  snake: {
+    id: 'snake-color',
+    title: 'Scales & color',
+    blurb: 'Scale coloring. Leave unset to cast from the kind of snake.',
+    features: [
+      ae('primaryColor', 'Primary color', SNAKE_COLORS),
+      ae('secondaryColor', 'Secondary color', SNAKE_COLORS),
+      ae('pattern', 'Pattern', SNAKE_PATTERNS),
+      ae('eyeColor', 'Eye color', ANIMAL_EYE_COLORS),
+    ],
+  },
+};
+
 /** Species-specific anatomy groups (inserted between color and staging). */
 const SPECIES_GROUPS: Partial<Record<AnimalSpecies, FeatureGroup[]>> = {
   dog: [
@@ -139,21 +217,93 @@ const SPECIES_GROUPS: Partial<Record<AnimalSpecies, FeatureGroup[]>> = {
       ],
     },
   ],
+  cat: [
+    {
+      id: 'cat-anatomy',
+      title: 'Coat & features',
+      features: [
+        ae('coatLength', 'Coat length', CAT_COAT_LENGTHS),
+        ae('faceShape', 'Face shape', CAT_FACE_SHAPES),
+        ae('earType', 'Ears', CAT_EAR_TYPES),
+        ae('tailType', 'Tail', CAT_TAIL_TYPES),
+      ],
+    },
+  ],
+  mouse: [
+    {
+      id: 'mouse-anatomy',
+      title: 'Coat & features',
+      features: [
+        ae('coatType', 'Coat type', RODENT_COAT_TYPES),
+        ae('earSize', 'Ear size', RODENT_EAR_SIZES),
+        ae('tailType', 'Tail', RODENT_TAIL_TYPES),
+      ],
+    },
+  ],
+  rat: [
+    {
+      id: 'rat-anatomy',
+      title: 'Coat & features',
+      features: [
+        ae('coatType', 'Coat type', RODENT_COAT_TYPES),
+        ae('earSize', 'Ear size', RODENT_EAR_SIZES),
+        ae('tailType', 'Tail', RODENT_TAIL_TYPES),
+      ],
+    },
+  ],
+  bird: [
+    {
+      id: 'bird-anatomy',
+      title: 'Build & features',
+      features: [
+        ae('bodyType', 'Body type', BIRD_BODY_TYPES),
+        ae('beakShape', 'Beak', BIRD_BEAK_SHAPES),
+        ae('crest', 'Crest', BIRD_CRESTS),
+        ae('tailShape', 'Tail', BIRD_TAIL_SHAPES),
+      ],
+    },
+  ],
+  snake: [
+    {
+      id: 'snake-anatomy',
+      title: 'Body & features',
+      features: [
+        ae('bodyLength', 'Body length', SNAKE_BODY_LENGTHS),
+        ae('girth', 'Girth', SNAKE_GIRTHS),
+        ae('headShape', 'Head shape', SNAKE_HEAD_SHAPES),
+        ae('scaleTexture', 'Scales', SNAKE_SCALE_TEXTURES),
+      ],
+    },
+  ],
 };
 
 /** The feature groups for a given character kind (human or a species). */
 export function featureGroupsFor(kind: CharacterKind): FeatureGroup[] {
   if (!isAnimalKind(kind)) return FEATURE_GROUPS;
+  // The open-ended `other` animal leads with its name + description and has no
+  // species anatomy or breed field.
+  if (kind === 'other')
+    return [
+      OTHER_IDENTITY,
+      SHARED_BASICS,
+      SHARED_COLOR,
+      SHARED_STAGING,
+      OTHER_DETAIL,
+    ];
   return [
     SHARED_BASICS,
-    SHARED_COLOR,
+    SPECIES_COLOR_GROUPS[kind] ?? SHARED_COLOR,
     ...(SPECIES_GROUPS[kind] ?? []),
     SHARED_STAGING,
     SHARED_DETAIL,
   ];
 }
 
-/** Species that have a full editor + casting implementation today. */
-export const IMPLEMENTED_ANIMAL_SPECIES: AnimalSpecies[] = Object.keys(
-  SPECIES_GROUPS
-) as AnimalSpecies[];
+/**
+ * Animals that have a full editor + casting implementation today: the rich
+ * per-species specs plus the open-ended `other` category (always available).
+ */
+export const IMPLEMENTED_ANIMAL_SPECIES: AnimalSpecies[] = [
+  ...(Object.keys(SPECIES_GROUPS) as AnimalSpecies[]),
+  'other',
+];
