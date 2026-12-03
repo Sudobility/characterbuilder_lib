@@ -26,6 +26,9 @@ export * from './routing/routes';
 // Ancestry taxonomy helpers (moved out of the UI's AncestryPicker)
 export * from './ancestry';
 
+// Trait-icon geometry (shared SVG source; UI packages inject their primitives)
+export * from './trait-icons';
+
 // Browser utilities (moved out of the UI — logic, not view)
 export * from './utils/image';
 export * from './utils/download';

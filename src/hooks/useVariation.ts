@@ -56,6 +56,17 @@ export interface VariationFieldChange {
   value: string;
 }
 
+/**
+ * One fragment of the auto-suggested image note, as data the presentational
+ * layer turns into a localized string (it owns no copy). An `age` part carries
+ * the target age; a `trait` part carries the raw enum `value` plus the field's
+ * `labelKey` so the UI can localize the trait name. Which changes become note
+ * parts, and their order, live here so both platforms agree.
+ */
+export type VariationNotePart =
+  | { kind: 'age'; age: number }
+  | { kind: 'trait'; value: string; labelKey: string };
+
 export interface UseVariationResult {
   /** The mutable-trait fields to render as selects, with their enum option values. */
   fields: ReadonlyArray<{
@@ -77,6 +88,8 @@ export interface UseVariationResult {
   /** Structured changes vs the base spec, for a localized "suggested note". */
   changedAge?: number;
   changedFields: VariationFieldChange[];
+  /** The suggested image note as ordered, localizable parts (age then traits). */
+  suggestedNoteParts: VariationNotePart[];
   busy: boolean;
   status: GenerationStatus;
   /** How many images the current count will produce. */
@@ -170,6 +183,16 @@ export function useVariation({
       const value = fieldValues[key];
       return value && value !== baseSpec[key] ? [{ key, value }] : [];
     });
+
+  // The auto-suggested image note as localizable parts (the UI maps to strings).
+  const suggestedNoteParts: VariationNotePart[] = [
+    ...(changedAge != null ? [{ kind: 'age' as const, age: changedAge }] : []),
+    ...changedFields.map(({ key, value }) => ({
+      kind: 'trait' as const,
+      value,
+      labelKey: VARIATION_MUTABLE_FIELDS.find((f) => f.key === key)!.labelKey,
+    })),
+  ];
 
   const count_n = Number(count);
 
@@ -288,6 +311,7 @@ export function useVariation({
     bigAgeJump,
     changedAge,
     changedFields,
+    suggestedNoteParts,
     busy,
     status,
     count_n,
