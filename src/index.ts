@@ -19,3 +19,19 @@ export * from './form/metadata';
 export * from './form/animal-metadata';
 export * from './stores/draft-store';
 export * from './react';
+
+// Routing contract (shared with the app's react-router adapter)
+export * from './routing/routes';
+
+// Ancestry taxonomy helpers (moved out of the UI's AncestryPicker)
+export * from './ancestry';
+
+// Browser utilities (moved out of the UI — logic, not view)
+export * from './utils/image';
+export * from './utils/download';
+export * from './utils/thumbnail';
+
+// Generation panel logic (compose the client hooks; own no user-facing strings)
+export * from './hooks/shared';
+export * from './hooks/useVariation';
+export * from './hooks/useFullBodySheet';
