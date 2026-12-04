@@ -40,3 +40,34 @@ export type CharacterBuilderRoutes = typeof characterBuilderRoutes.routes;
 
 /** The navigation contract shared UI depends on, typed over the shared routes. */
 export type CharacterBuilderNavigator = Navigator<CharacterBuilderRoutes>;
+
+/**
+ * The ordered PRIMARY navigation sections — the `/dashboard/:section` list on
+ * web and the bottom-tab bar on native. This is the single source of truth so
+ * both apps show the same destinations in the same order (web `ALL_SECTIONS`
+ * and the native `AppNavigator` tabs both derive from it).
+ *
+ * `newCharacter` (`/new`) is deliberately NOT a section: creating a character is
+ * an ACTION, reached by a "New character" button, never a primary nav tab. Apps
+ * resolve `titleKey` through their own i18n and fall back to `defaultTitle`.
+ * Apps may append their own extra sections (e.g. web-only workspaces / API
+ * keys) after these shared ones.
+ */
+export type DashboardSectionId =
+  'characters' | 'gallery' | 'history' | 'credits' | 'account';
+
+export interface DashboardSection {
+  id: DashboardSectionId;
+  /** i18n key for the tab label / section title. */
+  titleKey: string;
+  /** English fallback used when the key is untranslated. */
+  defaultTitle: string;
+}
+
+export const DASHBOARD_SECTIONS: readonly DashboardSection[] = [
+  { id: 'characters', titleKey: 'tabs.characters', defaultTitle: 'Characters' },
+  { id: 'gallery', titleKey: 'tabs.gallery', defaultTitle: 'Gallery' },
+  { id: 'history', titleKey: 'tabs.history', defaultTitle: 'Job history' },
+  { id: 'credits', titleKey: 'tabs.credits', defaultTitle: 'Credits' },
+  { id: 'account', titleKey: 'tabs.account', defaultTitle: 'Account' },
+] as const;
