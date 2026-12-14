@@ -47,21 +47,38 @@ describe('form metadata', () => {
 });
 
 describe('draft store', () => {
-  it('converts saved lip categories to measurements and clears them with the slider', () => {
+  it('keeps visual lip estimates editable and uses measurements when selected', () => {
     const store = createDraftStore();
-    store.getState().mergeSpec({
+    const observed = {
       mouthWidth: 'wide',
       vermilionHeight: 'tall',
       lipRatio: 'fuller-lower',
       philtrumLength: 'long',
-    });
+    };
+    store.getState().mergeSpec(observed);
     const sp = () => store.getState().spec as FaceSpec;
-    expect(sp().mouthWidthMm).toBe(61);
-    expect(sp().philtrumLengthMm).toBe(21);
-    expect(sp().upperVermilionHeightMm).toBeTypeOf('number');
-    expect(sp().mouthWidth).toBeUndefined();
-    store.getState().setFeature('mouthWidthMm', undefined);
-    expect(sp().mouthWidthMm).toBeUndefined();
+    expect(sp()).toEqual(observed);
+
+    store.getState().setFeature('mouthWidthMm', 55);
+    store.getState().setFeature('upperVermilionHeightMm', 8);
+    store.getState().setFeature('lowerVermilionHeightMm', 12);
+    expect(sp()).toEqual({
+      philtrumLength: 'long',
+      mouthWidthMm: 55,
+      upperVermilionHeightMm: 8,
+      lowerVermilionHeightMm: 12,
+    });
+
+    store.getState().setFeature('lipRatio', 'fuller-upper');
+    store.getState().setFeature('mouthWidth', 'narrow');
+    expect(sp()).toEqual({
+      philtrumLength: 'long',
+      lipRatio: 'fuller-upper',
+      mouthWidth: 'narrow',
+    });
+    store.getState().undo();
+    expect(sp().mouthWidthMm).toBe(55);
+    store.getState().randomizeMissing();
     expect(sp().mouthWidth).toBeUndefined();
   });
   it('sets, undoes and redoes a feature', () => {

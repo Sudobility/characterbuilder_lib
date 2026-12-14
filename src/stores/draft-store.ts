@@ -56,37 +56,20 @@ const DEFAULT_PARAMS: Partial<GenerationParams> = {
   artStyle: 'naturalistic',
 };
 
-/** Translate old lip choices to slider midpoints when opening a saved draft. */
-function upgradeLegacyLipMeasurements(source: FaceSpec): FaceSpec {
-  const spec = { ...source };
-  if (spec.mouthWidthMm == null && spec.mouthWidth) {
-    spec.mouthWidthMm = { narrow: 41, medium: 51, wide: 61 }[spec.mouthWidth];
+// A visual estimate and its precise measurement are alternative inputs.
+const lipMeasurements: Record<string, readonly string[]> = {
+  mouthWidth: ['mouthWidthMm'],
+  philtrumLength: ['philtrumLengthMm'],
+  lipRatio: ['upperVermilionHeightMm', 'lowerVermilionHeightMm'],
+  vermilionHeight: ['upperVermilionHeightMm', 'lowerVermilionHeightMm'],
+};
+
+function preferMeasuredLips(spec: FaceSpec): FaceSpec {
+  const next = { ...spec } as Record<string, unknown>;
+  for (const [category, measurements] of Object.entries(lipMeasurements)) {
+    if (measurements.some((key) => next[key] != null)) delete next[category];
   }
-  if (spec.philtrumLengthMm == null && spec.philtrumLength) {
-    spec.philtrumLengthMm = { short: 10.5, medium: 15.5, long: 21 }[
-      spec.philtrumLength
-    ];
-  }
-  if (
-    (spec.upperVermilionHeightMm == null ||
-      spec.lowerVermilionHeightMm == null) &&
-    (spec.vermilionHeight || spec.lipRatio)
-  ) {
-    const total = { thin: 14, medium: 20.5, tall: 28 }[
-      spec.vermilionHeight ?? 'medium'
-    ];
-    const share = { 'fuller-lower': 0.4, balanced: 0.49, 'fuller-upper': 0.57 }[
-      spec.lipRatio ?? 'balanced'
-    ];
-    spec.upperVermilionHeightMm ??= Math.round(total * share * 10) / 10;
-    spec.lowerVermilionHeightMm ??=
-      Math.round((total - spec.upperVermilionHeightMm) * 10) / 10;
-  }
-  delete spec.mouthWidth;
-  delete spec.philtrumLength;
-  delete spec.vermilionHeight;
-  delete spec.lipRatio;
-  return spec;
+  return next as FaceSpec;
 }
 
 export type DraftStore = StoreApi<DraftState>;
@@ -125,18 +108,16 @@ export function createDraftStore(initial?: Partial<DraftState>): DraftStore {
         };
         if (value === undefined) delete next[key];
         else next[key] = value;
-        // Human-only: the measured controls supersede their legacy categorical
-        // counterparts; the female → no-facial-hair rule stays live.
         let spec: CharacterSpec;
         if (s.kind === 'human') {
-          if (key === 'mouthWidthMm') delete next.mouthWidth;
-          if (key === 'philtrumLengthMm') delete next.philtrumLength;
-          if (
-            key === 'upperVermilionHeightMm' ||
-            key === 'lowerVermilionHeightMm'
-          ) {
-            delete next.vermilionHeight;
-            delete next.lipRatio;
+          if (value !== undefined) {
+            for (const measurement of lipMeasurements[key] ?? [])
+              delete next[measurement];
+            for (const [category, measurements] of Object.entries(
+              lipMeasurements
+            )) {
+              if (measurements.includes(key)) delete next[category];
+            }
           }
           spec = applyFemaleFacialHairRule(next as FaceSpec);
         } else {
@@ -158,9 +139,7 @@ export function createDraftStore(initial?: Partial<DraftState>): DraftStore {
         };
         const spec: CharacterSpec =
           s.kind === 'human'
-            ? applyFemaleFacialHairRule(
-                upgradeLegacyLipMeasurements(merged as FaceSpec)
-              )
+            ? applyFemaleFacialHairRule(preferMeasuredLips(merged as FaceSpec))
             : (merged as CharacterSpec);
         return {
           spec,
@@ -187,7 +166,7 @@ export function createDraftStore(initial?: Partial<DraftState>): DraftStore {
         },
         spec:
           kind === 'human'
-            ? upgradeLegacyLipMeasurements(character.spec as FaceSpec)
+            ? preferMeasuredLips(character.spec as FaceSpec)
             : character.spec,
         past: [],
         future: [],
@@ -245,6 +224,11 @@ export function createDraftStore(initial?: Partial<DraftState>): DraftStore {
           .filter((f) => f.kind === 'enum' && f.options);
         for (const f of enumFeatures) {
           if (spec[f.key] !== undefined) continue;
+          if (
+            s.kind === 'human' &&
+            lipMeasurements[f.key]?.some((key) => spec[key] != null)
+          )
+            continue;
           const options = f.options!;
           const pick = options[Math.floor(Math.random() * options.length)]!;
           spec[f.key] = pick.value;

@@ -50,6 +50,10 @@ import {
   COLUMELLAS,
   NASAL_INDICES,
   LIP_FULLNESSES,
+  LIP_RATIOS,
+  MOUTH_WIDTHS,
+  VERMILION_HEIGHTS,
+  PHILTRUM_LENGTHS,
   PHILTRUM_DEPTHS,
   CUPIDS_BOWS,
   MOUTH_CORNERS,
@@ -341,6 +345,10 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
     title: 'Mouth & lips',
     features: [
       e('lipFullness', 'Lip fullness', LIP_FULLNESSES),
+      e('lipRatio', 'Lip ratio', LIP_RATIOS),
+      e('mouthWidth', 'Mouth width (visual)', MOUTH_WIDTHS),
+      e('vermilionHeight', 'Visible lip height (visual)', VERMILION_HEIGHTS),
+      e('philtrumLength', 'Philtrum length (visual)', PHILTRUM_LENGTHS),
       slider('mouthWidthMm', 'Mouth width', 30, 75, 'Corner-to-corner width.'),
       slider(
         'upperVermilionHeightMm',
