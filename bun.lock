@@ -5,8 +5,8 @@
     "": {
       "name": "@sudobility/characterbuilder_lib",
       "dependencies": {
-        "@sudobility/characterbuilder_client": "^0.1.25",
-        "@sudobility/characterbuilder_types": "^0.1.21",
+        "@sudobility/characterbuilder_client": "^0.1.26",
+        "@sudobility/characterbuilder_types": "^0.1.22",
         "@sudobility/routing": "^0.0.4",
       },
       "devDependencies": {
@@ -111,13 +111,13 @@
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
-    "@sudobility/characterbuilder_client": ["@sudobility/characterbuilder_client@0.1.25", "https://npm.pkg.github.com/download/@sudobility/characterbuilder_client/0.1.25/690bc2592e96a06d31b8f0e6726e384123ddb8fc", { "dependencies": { "@sudobility/characterbuilder_types": "^0.1.21" }, "peerDependencies": { "@tanstack/react-query": ">=5.0.0", "react": ">=18.0.0" } }, "sha512-3SYqrHCEYuqFQl781mQ+CTVXnhsvzZsjyWItkd3eePoSefWms2tmyWM4QGbc11sfBd9yHRBy35ZJsYxQX6poMQ=="],
+    "@sudobility/characterbuilder_client": ["@sudobility/characterbuilder_client@0.1.26", "https://npm.pkg.github.com/download/@sudobility/characterbuilder_client/0.1.26/6cd27d9740bec496a88b0894a59b8010bb650ec1", { "dependencies": { "@sudobility/characterbuilder_types": "^0.1.22" }, "peerDependencies": { "@tanstack/react-query": ">=5.0.0", "react": ">=18.0.0" } }, "sha512-PprBPSCslVPMSk4TnJfmdD4hP3zelZXW/hjfb1wwATEn23CJKGZz9edz/ZIZpGCyE6cFiEguFkxH5bTVHuOaNQ=="],
 
-    "@sudobility/characterbuilder_types": ["@sudobility/characterbuilder_types@0.1.21", "https://npm.pkg.github.com/download/@sudobility/characterbuilder_types/0.1.21/4548d5dc42932e9e6860d264713cf9e4938fb7d4", { "dependencies": { "@sudobility/types": "^1.11.2", "zod": "~4.6.5" } }, "sha512-5K44Xmn2KhfG8dBTmgCIUa8JMbcQijvIKKNfe6VXywh1ZmPkoy8/FmpbgQeW2Xw33mdaW4YhPcc3UnkeFZ/6dw=="],
+    "@sudobility/characterbuilder_types": ["@sudobility/characterbuilder_types@0.1.22", "https://npm.pkg.github.com/download/@sudobility/characterbuilder_types/0.1.22/c1a56b3b3604f26608547c355dea241cac41376f", { "dependencies": { "@sudobility/types": "^1.11.3", "zod": "~4.6.5" } }, "sha512-+crjz7BUehc/+rzzKjOqkX0GludxTiKbFEvOP4VxNeiVEHOMvMeuw1FP8dGPyPfus9+iOV75zJnMRv2YnBUmmA=="],
 
     "@sudobility/routing": ["@sudobility/routing@0.0.4", "https://npm.pkg.github.com/download/@sudobility/routing/0.0.4/44ce5b4f9510514855b4fe8d60192057213225b5", { "peerDependencies": { "react": ">=18" } }, "sha512-oFOYEZYZrQlVqKBVtuYbotpWbdWJtC6xeawxOMzLHh0Qq4gMu/QW8CeOQwKb1tnXW8ZH4Riy5dN9UyrnDfGL/w=="],
 
-    "@sudobility/types": ["@sudobility/types@1.11.2", "https://npm.pkg.github.com/download/@sudobility/types/1.11.2/d6d0b1809eaca31ef737646032cc431111b58a49", {}, "sha512-gg+bPtcOGNETDt9oNdjcn7R22EfFWmRxMOhj0ADwulBJ9tJ4NaMaXkrTtkWF+figSDZqmD9a9kodgOHseq8gsQ=="],
+    "@sudobility/types": ["@sudobility/types@1.11.3", "https://npm.pkg.github.com/download/@sudobility/types/1.11.3/b7f1501bb89ffdc505bf3114e8d65b55bf8bcee8", {}, "sha512-XswVTxAzl/44OKF45ZB6HN8gEDDsxSlHIjl0feed2JhKRrDtpToHApONa81D2g3s9y5rCyR8LVCjXI3HuBeGRQ=="],
 
     "@tanstack/query-core": ["@tanstack/query-core@5.104.5", "", {}, "sha512-Q94gI8Opd+CbdVNOdj8ZCyV8WqLYitrDq1t96Xc8WZT6lY0r5iRnJLXYDxMex7EEf2v+mXvn4FcjaBKSxXZQ9A=="],
 

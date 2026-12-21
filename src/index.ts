@@ -40,3 +40,6 @@ export * from './hooks/useVariation';
 export * from './hooks/useFullBodySheet';
 
 export * from './utils/lookalike';
+
+export * from './head/faceSpecToForma';
+export * from './head/useHeadDraft';
