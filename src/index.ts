@@ -43,3 +43,7 @@ export * from './utils/lookalike';
 
 export * from './head/faceSpecToForma';
 export * from './head/useHeadDraft';
+
+export * from './head/useHeadEdits';
+
+export * from './head/hairstyles';
