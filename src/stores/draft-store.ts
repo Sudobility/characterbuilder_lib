@@ -108,6 +108,7 @@ export function createDraftStore(initial?: Partial<DraftState>): DraftStore {
         };
         if (value === undefined) delete next[key];
         else next[key] = value;
+        if (key === 'hairStyle') delete next.hairStyleDetails;
         let spec: CharacterSpec;
         if (s.kind === 'human') {
           if (value !== undefined) {

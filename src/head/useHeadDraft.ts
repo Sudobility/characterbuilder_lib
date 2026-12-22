@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  applyFemaleFacialHairRule,
   castFaceSpec,
   type Demographics,
   type FaceSpec,
@@ -11,11 +12,36 @@ interface HeadDraftInput {
   conformity: number | undefined;
 }
 
-/** Resolve a reproducible head and invalidate its approval when its inputs change. */
+const HAIRSTYLE_KEYS = [
+  'hairStyle',
+  'hairStyleDetails',
+  'hairColor',
+  'hairLength',
+  'hairTexture',
+  'hairDensity',
+  'strandThickness',
+  'hairline',
+  'balding',
+  'greying',
+] as const;
+
+function approvalKey(input: HeadDraftInput) {
+  const face = { ...applyFemaleFacialHairRule(input.spec) };
+  for (const key of HAIRSTYLE_KEYS) delete face[key];
+  return JSON.stringify({ ...input, spec: face });
+}
+
+/** Resolve a reproducible head and invalidate approval when its facial inputs change. */
 export function useHeadDraft(input: HeadDraftInput | undefined) {
   const [seed] = useState(() => Math.floor(Math.random() * 0x100000000));
-  const [approval, setApproval] = useState<{ key: string; render: string }>();
+  const [approval, setApproval] = useState<{
+    key: string;
+    render: string;
+    draft: FaceSpec;
+    resolved: FaceSpec;
+  }>();
   const key = input ? JSON.stringify(input) : undefined;
+  const faceKey = input && approvalKey(input);
   const prepared = useMemo(() => {
     if (!key) return undefined;
     const { spec, demographics, conformity } = JSON.parse(
@@ -35,14 +61,30 @@ export function useHeadDraft(input: HeadDraftInput | undefined) {
       }).spec,
     };
   }, [key, seed]);
+  const accepted = faceKey && approval?.key === faceKey ? approval : undefined;
+  // Use the actual approved facial cast. Recasting after a hair edit can change
+  // unrelated traits even with the same seed because the caster skips set fields.
+  const generationSpec =
+    accepted && input ? { ...accepted.resolved } : undefined;
+  if (generationSpec && accepted && input) {
+    for (const key of HAIRSTYLE_KEYS) {
+      if (input.spec[key] !== accepted.draft[key]) {
+        Object.assign(generationSpec, { [key]: input.spec[key] });
+      }
+    }
+  }
 
   return {
     previewSpec: prepared?.resolved,
     persistedSpec: prepared?.draft,
-    approvedReference:
-      key && approval?.key === key ? approval.render : undefined,
+    generationSpec,
+    approvedReference: accepted?.render,
+    skip() {
+      setApproval(undefined);
+    },
     approve(render: string) {
-      if (key) setApproval({ key, render });
+      if (faceKey && prepared)
+        setApproval({ key: faceKey, render, ...prepared });
     },
   };
 }

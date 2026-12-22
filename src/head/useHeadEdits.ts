@@ -13,7 +13,6 @@ export function useHeadEdits() {
   return {
     selectHairstyle(style: HairStyle | undefined) {
       setSelection({ style });
-      setSettings((current) => current && { ...current, groom: undefined });
     },
     setSettings,
     apply(spec: FaceSpec): FaceSpec {

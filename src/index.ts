@@ -47,3 +47,5 @@ export * from './head/useHeadDraft';
 export * from './head/useHeadEdits';
 
 export * from './head/hairstyles';
+
+export * from './head/usePhotoHairstyle';

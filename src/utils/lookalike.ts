@@ -23,7 +23,8 @@ function photoPresentation(sex: unknown): string {
 
 export function lookalikeCues(
   animal: boolean,
-  photoTraits: Record<string, unknown>
+  photoTraits: Record<string, unknown>,
+  includeHairstyle = true
 ): string[] {
   const keys = animal
     ? [
@@ -46,6 +47,7 @@ export function lookalikeCues(
         'ageBand',
       ];
   return keys
+    .filter((key) => includeHairstyle || !key.startsWith('hair'))
     .flatMap((key) => {
       const value = photoTraits[key];
       if (typeof value !== 'string' || !value.trim()) return [];

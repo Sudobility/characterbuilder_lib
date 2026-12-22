@@ -247,6 +247,16 @@ export function useVariation({
         .filter(Boolean)
         .join(' ');
 
+      const {
+        preservePhotoHairstyle: _preservePhotoHairstyle,
+        requestedHairstyle,
+        ...sourceParams
+      } = baseParams ?? {};
+      const hairstyle =
+        fieldValues.hairStyle && fieldValues.hairStyle !== baseSpec.hairStyle
+          ? spec.hairStyle
+          : requestedHairstyle;
+
       generateMutation.mutate(
         {
           spec,
@@ -256,13 +266,16 @@ export function useVariation({
           ...(imageNote.trim() ? { imageNote: imageNote.trim() } : {}),
           // Reuse all of the source image's original settings; only count varies.
           params: {
-            ...(baseParams ?? {
-              size: 'portrait',
-              shot: 'headshot',
-              expression: 'neutral',
-              artStyle: 'naturalistic',
-              conformity: 0,
-            }),
+            ...(baseParams
+              ? sourceParams
+              : {
+                  size: 'portrait',
+                  shot: 'headshot',
+                  expression: 'neutral',
+                  artStyle: 'naturalistic',
+                  conformity: 0,
+                }),
+            ...(hairstyle ? { requestedHairstyle: hairstyle } : {}),
             count: count_n,
           },
         },
