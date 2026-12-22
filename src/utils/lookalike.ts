@@ -6,7 +6,7 @@ import {
 import type { FeatureGroup } from '../form/metadata';
 
 const HUMAN_POSE_AND_CLOTHING =
-  'Pose the subject straight on with their head upright, eyes looking at the eye-level camera, and shoulders square to the camera. Dress the subject in a plain, solid neutral-gray crew-neck shirt without stripes, patterns or logos. Use this pose and shirt even if the reference photo or earlier prompt describes something different. Keep the reference hairstyle and visible personal accessories, including earrings, glasses, piercings, and necklaces, unless my description or explicit edits request a change.';
+  'Pose the subject straight on with their head upright, eyes looking at the eye-level camera, and shoulders square to the camera. Dress the subject in a plain, solid neutral-gray crew-neck shirt without stripes, patterns or logos. Use this pose and shirt even if the reference photo or earlier prompt describes something different. Keep the reference hairstyle unless my description or explicit edits request a change.';
 
 function photoPresentation(sex: unknown): string {
   switch (sex) {

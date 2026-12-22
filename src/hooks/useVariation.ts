@@ -13,6 +13,7 @@ import {
   type GeneratedImage,
   type GenerationParams,
 } from '@sudobility/characterbuilder_types';
+import { hairstylePreviewFile } from '../head/hairstyles';
 import { blobToDownscaledDataUrl } from '../utils/image';
 import type { GenerationErrorInfo, GenerationStatus } from './shared';
 
@@ -49,6 +50,7 @@ export interface UseVariationArgs {
   baseSpec: FaceSpec;
   /** The settings the source image was generated with; reused so the look carries over. */
   baseParams?: GenerationParams;
+  hairstyleAssetBase?: string;
 }
 
 export interface VariationFieldChange {
@@ -112,6 +114,7 @@ export function useVariation({
   characterId,
   baseSpec,
   baseParams,
+  hairstyleAssetBase,
 }: UseVariationArgs): UseVariationResult {
   const client = useCharacterBuilderClient();
   const qc = useQueryClient();
@@ -249,18 +252,28 @@ export function useVariation({
 
       const {
         preservePhotoHairstyle: _preservePhotoHairstyle,
+        headModel: _headModel,
+        lookalikeLevel,
         requestedHairstyle,
         ...sourceParams
       } = baseParams ?? {};
-      const hairstyle =
-        fieldValues.hairStyle && fieldValues.hairStyle !== baseSpec.hairStyle
-          ? spec.hairStyle
-          : requestedHairstyle;
+      const changedHairstyle =
+        fieldValues.hairStyle && fieldValues.hairStyle !== baseSpec.hairStyle;
+      const hairstyle = changedHairstyle ? spec.hairStyle : requestedHairstyle;
+      if (changedHairstyle) delete spec.hairStyleDetails;
+      const hairstylePreviewUrl =
+        hairstyle && hairstyleAssetBase
+          ? new URL(
+              `hairstyles/${hairstylePreviewFile(hairstyle, spec.sex)}`,
+              hairstyleAssetBase
+            ).href
+          : undefined;
 
       generateMutation.mutate(
         {
           spec,
           characterId,
+          hairstylePreviewUrl,
           ...(referenceImage ? { referenceImage } : {}),
           ...(combinedDescription ? { description: combinedDescription } : {}),
           ...(imageNote.trim() ? { imageNote: imageNote.trim() } : {}),
@@ -275,6 +288,7 @@ export function useVariation({
                   artStyle: 'naturalistic',
                   conformity: 0,
                 }),
+            ...(referenceImage && lookalikeLevel ? { lookalikeLevel } : {}),
             ...(hairstyle ? { requestedHairstyle: hairstyle } : {}),
             count: count_n,
           },
