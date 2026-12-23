@@ -2,6 +2,7 @@ import {
   LOOKALIKE_PROFILES,
   LOOKALIKE_PROMPT_START,
   type LookalikeLevel,
+  type HairStyle,
 } from '@sudobility/characterbuilder_types';
 import type { FeatureGroup } from '../form/metadata';
 
@@ -124,4 +125,57 @@ export function lookalikePrompt(
   ]
     .filter(Boolean)
     .join('\n\n');
+}
+
+/** Reference choices shared by the web and native portrait flows. */
+export function portraitPhotoInput({
+  photo,
+  photoTraits,
+  lookalikeLevel,
+  animal,
+  description,
+  groups,
+  traits,
+  specifiedAttributes,
+  preservePhotoHairstyle,
+  requestedHairstyle,
+  approvedHead,
+}: {
+  photo: string | null;
+  photoTraits: Record<string, unknown>;
+  lookalikeLevel: LookalikeLevel | null;
+  animal: boolean;
+  description: string;
+  groups: readonly FeatureGroup[];
+  traits: Record<string, unknown>;
+  specifiedAttributes: ReadonlySet<string>;
+  preservePhotoHairstyle: boolean;
+  requestedHairstyle?: HairStyle;
+  approvedHead?: string;
+}) {
+  const level = photo ? lookalikeLevel : null;
+  const preserveHair = !!photo && preservePhotoHairstyle;
+  const edits = new Set(specifiedAttributes);
+  if (requestedHairstyle) edits.add('hairStyle');
+
+  return {
+    description:
+      level && !approvedHead
+        ? lookalikePrompt(
+            level,
+            animal,
+            description,
+            lookalikeAttributeEdits(groups, traits, edits),
+            lookalikeCues(animal, photoTraits, !requestedHairstyle),
+            photoTraits.sex
+          )
+        : description,
+    ...(approvedHead ? { approvedHead } : {}),
+    ...(photo && (level || preserveHair) ? { referenceImage: photo } : {}),
+    params: {
+      ...(level ? { lookalikeLevel: level } : {}),
+      ...(preserveHair ? { preservePhotoHairstyle: true as const } : {}),
+      ...(requestedHairstyle ? { requestedHairstyle } : {}),
+    },
+  };
 }

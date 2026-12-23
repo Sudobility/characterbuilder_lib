@@ -6,9 +6,11 @@
  * downscales fetched image bytes. Both return a JPEG data URL, keep aspect ratio,
  * never upscale, and fall back to the raw data URL if canvas is unavailable.
  */
+export const REFERENCE_PHOTO_MAX_DIMENSION = 768;
+
 export async function fileToDownscaledDataUrl(
   file: File,
-  maxDim = 768,
+  maxDim = REFERENCE_PHOTO_MAX_DIMENSION,
   quality = 0.85
 ): Promise<string> {
   const raw = await readAsDataUrl(file);
