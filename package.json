@@ -1,6 +1,6 @@
 {
   "name": "@sudobility/characterbuilder_lib",
-  "version": "0.1.34",
+  "version": "0.1.36",
   "description": "Frontend business logic for CharacterBuilder: FaceSpec draft store, form metadata, prompt preview",
   "type": "module",
   "main": "./dist/index.js",
@@ -8,7 +8,8 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     }
   },
   "license": "BUSL-1.1",
@@ -26,8 +27,8 @@
     "CLAUDE.md"
   ],
   "dependencies": {
-    "@sudobility/characterbuilder_client": "^0.1.29",
-    "@sudobility/characterbuilder_types": "^0.1.25",
+    "@sudobility/characterbuilder_client": "^0.1.31",
+    "@sudobility/characterbuilder_types": "^0.1.26",
     "@sudobility/routing": ">=0.0.4"
   },
   "peerDependencies": {

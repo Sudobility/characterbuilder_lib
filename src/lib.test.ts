@@ -124,6 +124,7 @@ describe('draft store', () => {
     const store = createDraftStore();
     store.getState().load({
       id: 'chr_1',
+      height: null,
       name: 'Ada',
       kind: 'human',
       role: 'lead',

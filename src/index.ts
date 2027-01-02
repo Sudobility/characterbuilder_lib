@@ -36,6 +36,7 @@ export * from './utils/thumbnail';
 
 // Generation panel logic (compose the client hooks; own no user-facing strings)
 export * from './hooks/shared';
+export * from './hooks/useStudio';
 export * from './hooks/useVariation';
 export * from './hooks/useFullBodySheet';
 
